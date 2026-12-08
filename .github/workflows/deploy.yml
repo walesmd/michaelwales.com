@@ -4,7 +4,15 @@ on:
   push:
     branches:
       - master
+  pull_request:
+    branches:
+      - master
   workflow_dispatch:
+
+# The deploy uses an SSH deploy key (secrets.DEPLOY_KEY), not GITHUB_TOKEN,
+# so the token only ever needs read access to this repo.
+permissions:
+  contents: read
 
 jobs:
   build-and-deploy:
@@ -12,12 +20,12 @@ jobs:
 
     steps:
       - name: Checkout source repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Install dependencies
@@ -26,7 +34,10 @@ jobs:
       - name: Build site
         run: npm run build
 
+      # Pull requests only build (a check that the change compiles); deploying
+      # happens solely from master, on merge or a manual run.
       - name: Deploy to walesmd.github.io
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: peaceiris/actions-gh-pages@v4
         with:
           deploy_key: ${{ secrets.DEPLOY_KEY }}

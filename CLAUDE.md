@@ -28,6 +28,10 @@ Deployment is automated via GitHub Actions. Pushing to `master` triggers:
 1. Build with Eleventy
 2. Deploy to walesmd/walesmd.github.io repository
 
+Pull requests into `master` run the same build as a check but never deploy. CI uses
+the Node version in `.nvmrc`. Dependabot (`.github/dependabot.yml`) opens one grouped
+npm PR and one GitHub Actions PR per month.
+
 Manual deployment requires setting up a deploy key between repositories (see `.github/workflows/deploy.yml`).
 
 ## Architecture
