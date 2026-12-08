@@ -1,0 +1,20 @@
+# One grouped pull request per ecosystem per month, so upgrades arrive as a
+# small batch to review instead of a stream of single-package PRs. Each PR is
+# built by the Build and Deploy workflow; merging it deploys as usual.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm-dependencies:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
